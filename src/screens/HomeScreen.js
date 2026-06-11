@@ -3,8 +3,10 @@ import { StyleSheet, Text, View, TextInput, TouchableOpacity, ScrollView, Activi
 import { collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import AwesomeAlert from 'react-native-awesome-alerts';
+import { useTheme } from '../context/ThemeContext';
 
-export default function HomeScreen() {
+function HomeScreen() {
+  const { theme } = useTheme();
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [type, setType] = useState('expense'); // 'expense' or 'income'
@@ -114,8 +116,8 @@ export default function HomeScreen() {
   const netAmount = totalIncome - totalExpense;
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.mainTitle}>My Expense Tracker</Text>
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <Text style={[styles.mainTitle, { color: theme.colors.text }]}>My Expense Tracker</Text>
 
       {/* Summary Cards */}
       <View style={styles.summaryContainer}>
@@ -136,16 +138,26 @@ export default function HomeScreen() {
       </View>
 
       {/* User Input Form */}
-      <View style={styles.inputContainer}>
+      <View style={[styles.inputContainer, { backgroundColor: theme.colors.card }]}>
         <TextInput
-          style={styles.input}
+          style={[styles.input, { 
+            backgroundColor: theme.colors.inputBg,
+            color: theme.colors.text,
+            borderColor: theme.colors.inputBorder
+          }]}
           placeholder="Description (e.g., Dinner)"
+          placeholderTextColor={theme.colors.textTertiary}
           value={title}
           onChangeText={(text) => setTitle(text)}
         />
         <TextInput
-          style={styles.input}
+          style={[styles.input, { 
+            backgroundColor: theme.colors.inputBg,
+            color: theme.colors.text,
+            borderColor: theme.colors.inputBorder
+          }]}
           placeholder="Amount (Rs.)"
+          placeholderTextColor={theme.colors.textTertiary}
           keyboardType="numeric"
           value={amount}
           onChangeText={(text) => setAmount(text)}
@@ -154,24 +166,47 @@ export default function HomeScreen() {
         {/* Type Toggle */}
         <View style={styles.typeToggle}>
           <TouchableOpacity
-            style={[styles.typeButton, type === 'expense' && styles.typeButtonActive]}
+            style={[
+              styles.typeButton, 
+              type === 'expense' && { 
+                borderColor: theme.colors.primary,
+                backgroundColor: theme.mode === 'dark' ? '#2e1065' : '#ede9fe'
+              },
+              { borderColor: theme.colors.border }
+            ]}
             onPress={() => setType('expense')}
           >
-            <Text style={[styles.typeButtonText, type === 'expense' && styles.typeButtonTextActive]}>
+            <Text style={[
+              styles.typeButtonText, 
+              type === 'expense' && { color: theme.colors.primary }
+            ]}>
               Expense
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.typeButton, type === 'income' && styles.typeButtonActive]}
+            style={[
+              styles.typeButton, 
+              type === 'income' && { 
+                borderColor: theme.colors.primary,
+                backgroundColor: theme.mode === 'dark' ? '#2e1065' : '#ede9fe'
+              },
+              { borderColor: theme.colors.border }
+            ]}
             onPress={() => setType('income')}
           >
-            <Text style={[styles.typeButtonText, type === 'income' && styles.typeButtonTextActive]}>
+            <Text style={[
+              styles.typeButtonText, 
+              type === 'income' && { color: theme.colors.primary }
+            ]}>
               Income
             </Text>
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={styles.button} onPress={saveTransaction}>
+        <TouchableOpacity 
+          style={[styles.button, { backgroundColor: theme.colors.primary }]} 
+          onPress={saveTransaction}
+        >
           <Text style={styles.buttonText}>
             {editingId ? 'Update' : 'Add'} {type === 'expense' ? 'Expense' : 'Income'}
           </Text>
@@ -179,7 +214,7 @@ export default function HomeScreen() {
         
         {editingId && (
           <TouchableOpacity 
-            style={[styles.button, { backgroundColor: '#6b7280' }]} 
+            style={[styles.button, { backgroundColor: theme.colors.textSecondary }]} 
             onPress={() => {
               setEditingId(null);
               setTitle('');
@@ -192,15 +227,15 @@ export default function HomeScreen() {
         )}
       </View>
 
-      <Text style={styles.subTitle}>Recent Transactions:</Text>
+      <Text style={[styles.subTitle, { color: theme.colors.text }]}>Recent Transactions:</Text>
       
       {/* Show loading spinner while fetching data, else render the list */}
       {loading ? (
-        <ActivityIndicator size="large" color="#8b5cf6" />
+        <ActivityIndicator size="large" color={theme.colors.primary} />
       ) : (
         <ScrollView style={styles.listContainer} showsVerticalScrollIndicator={true}>
           {expenses.length === 0 ? (
-            <Text style={styles.emptyText}>No transactions yet. Start by adding one!</Text>
+            <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>No transactions yet. Start by adding one!</Text>
           ) : (
             expenses.map((item) => (
               <View 
@@ -208,12 +243,13 @@ export default function HomeScreen() {
                 style={[
                   styles.itemCard, 
                   { 
+                    backgroundColor: theme.colors.card,
                     borderLeftColor: item.type === 'expense' ? '#ef4444' : '#10b981'
                   }
                 ]}
               >
                 <View style={styles.itemContent}>
-                  <Text style={styles.itemTitle}>{item.title}</Text>
+                  <Text style={[styles.itemTitle, { color: theme.colors.text }]}>{item.title}</Text>
                   <Text style={[
                     styles.itemType,
                     { color: item.type === 'expense' ? '#ef4444' : '#10b981' }
@@ -262,14 +298,15 @@ export default function HomeScreen() {
         cancelText="Cancel"
         confirmText="Delete"
         confirmButtonColor="#ef4444"
-        cancelButtonColor="#d1d5db"
+        cancelButtonColor={theme.colors.textSecondary}
         onCancelPressed={() => {
           setShowDeleteAlert(false);
           setDeleteId(null);
         }}
         onConfirmPressed={confirmDelete}
-        titleStyle={{ fontSize: 18, fontWeight: '700', color: '#1f2937' }}
-        messageStyle={{ fontSize: 14, color: '#6b7280' }}
+        titleStyle={{ fontSize: 18, fontWeight: '700', color: theme.colors.text }}
+        messageStyle={{ fontSize: 14, color: theme.colors.textSecondary }}
+        contentContainerStyle={{ backgroundColor: theme.colors.card }}
         actionContainerStyle={{ gap: 10 }}
       />
 
@@ -285,8 +322,9 @@ export default function HomeScreen() {
         confirmText="OK"
         confirmButtonColor="#10b981"
         onConfirmPressed={() => setShowSuccessAlert(false)}
-        titleStyle={{ fontSize: 18, fontWeight: '700', color: '#1f2937' }}
-        messageStyle={{ fontSize: 14, color: '#6b7280' }}
+        titleStyle={{ fontSize: 18, fontWeight: '700', color: theme.colors.text }}
+        messageStyle={{ fontSize: 14, color: theme.colors.textSecondary }}
+        contentContainerStyle={{ backgroundColor: theme.colors.card }}
       />
     </View>
   );
@@ -295,7 +333,6 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
     paddingTop: 30,
     paddingHorizontal: 16,
     alignItems: 'center',
@@ -303,7 +340,6 @@ const styles = StyleSheet.create({
   mainTitle: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#1f2937',
     marginBottom: 15,
     letterSpacing: -0.5,
   },
@@ -359,7 +395,6 @@ const styles = StyleSheet.create({
   },
   inputContainer: {
     width: '100%',
-    backgroundColor: '#fff',
     padding: 16,
     borderRadius: 16,
     elevation: 3,
@@ -369,14 +404,11 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
   },
   input: {
-    backgroundColor: '#f5f5f7',
     padding: 10,
     borderRadius: 10,
     marginBottom: 10,
     fontSize: 13,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
-    color: '#1f2937',
   },
   typeToggle: {
     flexDirection: 'row',
@@ -388,7 +420,6 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 10,
     borderWidth: 2,
-    borderColor: '#e5e7eb',
     alignItems: 'center',
   },
   typeButtonActive: {
@@ -404,7 +435,6 @@ const styles = StyleSheet.create({
     color: '#8b5cf6',
   },
   button: {
-    backgroundColor: '#8b5cf6',
     padding: 12,
     borderRadius: 10,
     alignItems: 'center',
@@ -424,7 +454,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     alignSelf: 'flex-start',
     marginBottom: 10,
-    color: '#374151',
   },
   listContainer: {
     width: '100%',
@@ -433,12 +462,10 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     textAlign: 'center',
-    color: '#9ca3af',
     fontSize: 14,
     marginTop: 20,
   },
   itemCard: {
-    backgroundColor: '#fff',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -457,7 +484,6 @@ const styles = StyleSheet.create({
   itemTitle: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#1f2937',
   },
   itemType: {
     fontSize: 11,
@@ -500,3 +526,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 });
+
+export default HomeScreen;
