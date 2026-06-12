@@ -1,7 +1,9 @@
 import React from 'react';
 import { StyleSheet, Text, View, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { useTheme } from '../context/ThemeContext';
 
 export default function SettingsScreen() {
+  const { isDarkMode, toggleTheme, theme } = useTheme();
   const handleClearData = () => {
     Alert.alert(
       'Clear All Data',
@@ -18,8 +20,8 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.mainTitle}>Settings ⚙️</Text>
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <Text style={[styles.mainTitle, { color: theme.colors.text }]}>Settings ⚙️</Text>
 
       <ScrollView style={styles.scrollContainer} showsVerticalScrollIndicator={false}>
         {/* App Info */}
@@ -44,6 +46,13 @@ export default function SettingsScreen() {
           <View style={styles.settingItem}>
             <Text style={styles.settingLabel}>Currency</Text>
             <Text style={styles.settingValue}>Sri Lankan Rupee (Rs.)</Text>
+          </View>
+
+          <View style={styles.settingItem}>
+            <Text style={styles.settingLabel}>Theme</Text>
+            <TouchableOpacity onPress={toggleTheme}>
+              <Text style={styles.settingValue}>{isDarkMode ? '🌙 Dark' : '☀️ Light'}</Text>
+            </TouchableOpacity>
           </View>
 
           <View style={styles.settingItem}>

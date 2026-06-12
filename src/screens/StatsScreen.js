@@ -4,10 +4,11 @@ import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { useTheme } from '../context/ThemeContext';
 
-function StatsScreen() {
+export default function StatsScreen() {
   const { theme } = useTheme();
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const q = query(collection(db, "expenses"), orderBy("createdAt", "desc"));
@@ -18,6 +19,10 @@ function StatsScreen() {
         expensesArray.push({ ...doc.data(), id: doc.id });
       });
       setExpenses(expensesArray);
+      setLoading(false);
+    }, (err) => {
+      console.log('Firestore error:', err);
+      setError(err.message);
       setLoading(false);
     });
 
@@ -46,11 +51,16 @@ function StatsScreen() {
   const netBalance = totalIncome - totalExpense;
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.mainTitle}>Statistics 📊</Text>
+      <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+        <Text style={[styles.mainTitle, { color: theme.colors.text }]}>Statistics 📊</Text>
 
       {loading ? (
         <ActivityIndicator size="large" color="#8b5cf6" />
+      ) : error ? (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
+          <Text style={{ color: theme.colors.danger, fontSize: 16, textAlign: 'center' }}>Failed to load stats</Text>
+          <Text style={{ color: theme.colors.textSecondary, fontSize: 13, marginTop: 8, textAlign: 'center' }}>{error}</Text>
+        </View>
       ) : (
         <ScrollView style={styles.scrollContainer} showsVerticalScrollIndicator={false}>
           {/* Net Balance */}
